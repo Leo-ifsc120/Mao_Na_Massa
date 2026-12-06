@@ -1,0 +1,56 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const {webcrypto} = require('node:crypto');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root,file),'utf8');
+const data = JSON.parse(read('data/lavacao-full.json'));
+const nodes = new Map();
+function node(id) {
+  if (!nodes.has(id)) nodes.set(id, {value:'',hidden:false,disabled:false,type:id==='login-password'?'password':'text',innerHTML:'',textContent:'',events:{},addEventListener(name,fn){this.events[name]=fn},setAttribute(){},focus(){},reset(){node('login-email').value='';node('login-password').value=''},classList:{remove(){},toggle(){},add(){}}});
+  return nodes.get(id);
+}
+let saves=0, alerts=[], stored=null;
+const ctx=vm.createContext({console,crypto:webcrypto,TextEncoder,Uint8Array,fetch:async()=>({ok:true,json:async()=>data}),document:{getElementById:node,querySelectorAll:selector=>selector==='.tela'?['dashboard','ordens','agenda','fila','clientes','veiculos','servicos','fidelidade','backup'].map(x=>node('tela-'+x)):[]},window:{addEventListener(){}},location:{hash:'#ordens'},history:{replaceState(_a,_b,hash){ctx.location.hash=hash}},localStorage:{getItem:()=>stored,setItem(_key,value){stored=value;saves++}},alert:msg=>alerts.push(msg)});
+const run=code=>vm.runInContext(code,ctx);
+for(const file of ['js/api.js','js/script.js','js/views.js','js/storage.js','js/backup.js','js/auth.js','js/spa.js']) run(read(file));
+async function login(email,senha){node('login-email').value=email;node('login-password').value=senha;await node('login-form').events.submit({preventDefault(){}})}
+(async()=>{
+ assert.equal(run('Auth.autenticado()'),false);
+ assert.equal(node('tela-ordens').innerHTML,'');
+ assert.equal(run('alterarStatusOrdem(1,"ABERTA")'),false);
+ await login('admin@brilhoauto.com','errada');
+ assert.equal(run('Auth.autenticado()'),false);
+ assert.match(node('login-error').textContent,/inválidos/);
+ await login(' USUARIO@brilhoauto.com ','Usuario@123');
+ assert.equal(run('Auth.autenticado()'),true);
+ assert.equal(run('Auth.administrador()'),false);
+ assert.equal(run('db.ordens.length'),14);
+ assert.equal(run('db.veiculos.length'),11);
+ assert.equal(node('user-role').textContent,'Usuário comum');
+ assert.match(run('choiceStatus(db.ordens.find(o=>o.id===1))'),/disabled/);
+ assert.equal(run('alterarStatusOrdem(1,"ABERTA")'),false);
+ assert.equal(run('alterarStatusOrdem(1,"CANCELADA")'),false);
+ assert.equal(run('db.ordens.find(o=>o.id===1).status'),'FECHADA');
+ assert.equal(run('alterarStatusOrdem(12,"FECHADA")'),true);
+ assert.equal(run('db.clientes.find(c=>c.id===5).pontos'),90);
+ assert.equal(run('alterarStatusOrdem(12,"ABERTA")'),false);
+ node('logout').events.click();
+ assert.equal(run('Auth.autenticado()'),false);
+ assert.equal(node('tela-ordens').innerHTML,'');
+ await login('admin@brilhoauto.com','Admin@123');
+ assert.equal(run('Auth.administrador()'),true);
+ assert.equal(node('user-role').textContent,'Administrador');
+ assert.doesNotMatch(run('choiceStatus(db.ordens.find(o=>o.id===12))'),/disabled/);
+ assert.equal(run('alterarStatusOrdem(12,"ABERTA")'),true);
+ assert.equal(run('alterarStatusOrdem(12,"FECHADA")'),true);
+ assert.equal(run('db.clientes.find(c=>c.id===5).pontos'),90);
+ assert.equal(run('alterarStatusOrdem(13,"CANCELADA")'),true);
+ assert.equal(run('alterarStatusOrdem(13,"ABERTA")'),false);
+ assert.ok(saves>=4);
+ assert.equal(run('servicosPorVeiculo(11).every(s=>["Pequeno","Padrão"].includes(s.categoria))'),true);
+ assert.ok(read('sw.js').includes("'./js/auth.js'"));
+ assert.ok(read('sw.js').includes("'./data/lavacao-full.json'"));
+ console.log('PASS: login inválido/válido, logout, rotas, permissão comum/admin, cancelamento, pontos, filtro e cache.');
+})().catch(e=>{console.error(e);process.exitCode=1});

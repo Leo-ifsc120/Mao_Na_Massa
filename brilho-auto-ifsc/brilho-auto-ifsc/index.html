@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brilho Auto • Gestão de Lavação</title>
+<meta name="theme-color" content="#111b31">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="css/style.css"></head>
+<body>
+<section class="login-screen" id="login-screen" aria-labelledby="login-title">
+  <div class="login-card card shadow">
+    <div class="login-brand"><img src="icons/icon-192.png" alt="" width="52" height="52"><div><strong>Brilho Auto</strong><small>GESTÃO DE LAVAÇÃO</small></div></div>
+    <h1 id="login-title">Bem-vindo!</h1>
+    <p class="muted">Entre com seu e-mail e senha para acessar o sistema.</p>
+    <form id="login-form">
+      <div class="field"><label for="login-email">E-mail</label><input class="form-control" id="login-email" type="email" autocomplete="username" placeholder="seu@email.com" required></div>
+      <div class="field"><label for="login-password">Senha</label><div class="password-wrap"><input class="form-control" id="login-password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required><button type="button" id="toggle-password" class="btn btn-outline-secondary light" aria-pressed="false">Mostrar</button></div></div>
+      <p id="login-error" class="login-error" role="alert" hidden></p>
+      <button type="submit" id="login-submit" class="btn btn-primary primary login-submit">Entrar no sistema →</button>
+    </form>
+    <p class="login-footer">Acesso local • Brilho Auto</p>
+  </div>
+</section>
+<div class="app" id="app-shell" hidden>
+<aside class="sidebar navbar navbar-expand-md" aria-label="Menu principal"><div class="brand"><div class="logo">✦</div><div><strong>Brilho Auto</strong><small>GESTÃO DE LAVAÇÃO</small></div></div>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu"><span class="navbar-toggler-icon"></span></button>
+<nav id="menu" class="collapse navbar-collapse nav">
+<div class="navlabel">Principal</div>
+<button class="active" data-page="dashboard"><span class="ico">▦</span><span>Dashboard</span></button>
+<button data-page="ordens"><span class="ico">▤</span><span>Ordens de serviço</span></button>
+<button data-page="agenda"><span class="ico">▦</span><span>Agendamentos</span></button>
+<button data-page="fila"><span class="ico">◷</span><span>Fila de lavação</span></button>
+<div class="navlabel">Cadastros</div>
+<button data-page="clientes"><span class="ico">♙</span><span>Clientes</span></button>
+<button data-page="veiculos"><span class="ico">▰</span><span>Veículos</span></button>
+<button data-page="servicos"><span class="ico">✧</span><span>Serviços</span></button>
+<button data-page="fidelidade"><span class="ico">☆</span><span>Fidelidade</span></button>
+<div class="navlabel">Dados</div><button data-page="backup"><span class="ico">↕</span><span>Backup REST</span></button>
+</nav><footer class="sidebottom">Brilho Auto Gestão<br>Versão didática • IFSC<br><span id="pwa-status" role="status">Verificando modo offline…</span></footer></aside>
+<main class="main"><header class="topbar"><div class="crumb">Brilho Auto <b id="crumb">/ Dashboard</b></div><div class="topright"><button type="button" id="install-app" class="btn btn-secondary secondary" hidden>↓ Instalar aplicativo</button><div class="user-info"><strong id="user-name"></strong><small id="user-role"></small></div><div class="avatar" id="user-avatar">BA</div><button type="button" id="logout" class="btn btn-outline-secondary light">Sair</button></div></header><div class="content container-fluid" id="view">
+<section id="tela-dashboard" class="tela collapse" aria-label="Dashboard"></section>
+<section id="tela-ordens" class="tela collapse" aria-label="Ordens de serviço"></section>
+<section id="tela-agenda" class="tela collapse" aria-label="Agendamentos"></section>
+<section id="tela-fila" class="tela collapse" aria-label="Fila de lavação"></section>
+<section id="tela-clientes" class="tela collapse" aria-label="Clientes"></section>
+<section id="tela-veiculos" class="tela collapse" aria-label="Veículos"></section>
+<section id="tela-servicos" class="tela collapse" aria-label="Serviços"></section>
+<section id="tela-fidelidade" class="tela collapse" aria-label="Fidelidade"></section>
+<section id="tela-backup" class="tela collapse" aria-label="Backup REST"></section>
+</div></main>
+</div>
+<div class="modalback" id="modalback" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modaltitle"><div class="dialog-card"><div class="modalhead"><h2 id="modaltitle">Novo registro</h2><button class="close" onclick="closeModal()">✕</button></div><div id="modalbody"></div></div></div>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/script.js"></script>
+<script src="js/views.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/spa.js"></script>
+<script src="js/pwa.js"></script>
+</body></html>

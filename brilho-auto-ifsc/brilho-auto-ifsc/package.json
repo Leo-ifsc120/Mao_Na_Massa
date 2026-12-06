@@ -1,0 +1,12 @@
+{
+  "name": "brilho-auto-ifsc",
+  "version": "4.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node tests/auth.test.cjs && node tests/api.test.cjs && node tests/clientes.test.cjs"
+  },
+  "dependencies": {
+    "axios": "^1.13.0"
+  }
+}
